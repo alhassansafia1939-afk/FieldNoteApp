@@ -1,0 +1,47 @@
+-- Surveys designed on the laptop. The working copy is edited freely; publishing freezes a version.
+CREATE TABLE survey (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    working_json TEXT NOT NULL,
+    published_version INTEGER,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE survey_version (
+    survey_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    json TEXT NOT NULL,
+    published_at TEXT NOT NULL,
+    PRIMARY KEY (survey_id, version)
+);
+
+selectAll:
+SELECT * FROM survey ORDER BY updated_at DESC;
+
+selectById:
+SELECT * FROM survey WHERE id = ?;
+
+insertWorkingIfAbsent:
+INSERT OR IGNORE INTO survey(id, title, working_json, published_version, updated_at) VALUES (?, ?, ?, NULL, ?);
+
+updateWorking:
+UPDATE survey SET title = :title, working_json = :json, updated_at = :updatedAt WHERE id = :id;
+
+setPublishedVersion:
+UPDATE survey SET published_version = ? WHERE id = ?;
+
+delete:
+DELETE FROM survey WHERE id = ?;
+
+insertVersion:
+INSERT INTO survey_version(survey_id, version, json, published_at) VALUES (?, ?, ?, ?);
+
+selectVersion:
+SELECT json FROM survey_version WHERE survey_id = ? AND version = ?;
+
+selectPublished:
+SELECT v.json FROM survey s JOIN survey_version v ON v.survey_id = s.id AND v.version = s.published_version
+ORDER BY s.title COLLATE NOCASE;
+
+deleteVersions:
+DELETE FROM survey_version WHERE survey_id = ?;

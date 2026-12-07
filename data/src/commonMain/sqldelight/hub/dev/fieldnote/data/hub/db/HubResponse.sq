@@ -1,0 +1,48 @@
+-- Every response version received from phones and browsers. INSERT OR IGNORE makes uploads idempotent.
+CREATE TABLE response (
+    id TEXT NOT NULL PRIMARY KEY,
+    response_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    survey_id TEXT NOT NULL,
+    survey_version INTEGER NOT NULL,
+    device_id TEXT NOT NULL,
+    collector TEXT NOT NULL,
+    source TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    completed_at TEXT NOT NULL,
+    flag_count INTEGER NOT NULL,
+    json TEXT NOT NULL,
+    received_at TEXT NOT NULL
+);
+
+CREATE INDEX response_survey ON response(survey_id);
+
+insertOrIgnore:
+INSERT OR IGNORE INTO response(id, response_id, revision, survey_id, survey_version, device_id, collector, source,
+    outcome, completed_at, flag_count, json, received_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectForSurvey:
+SELECT json FROM response WHERE survey_id = ? ORDER BY completed_at;
+
+countAll:
+SELECT COUNT(*) FROM response;
+
+deleteForSurvey:
+DELETE FROM response WHERE survey_id = ?;
+
+-- The researcher's decision about a flag.
+CREATE TABLE flag_review (
+    response_id TEXT NOT NULL,
+    rule_id TEXT NOT NULL,
+    decision TEXT NOT NULL,
+    note TEXT NOT NULL,
+    reviewed_at TEXT NOT NULL,
+    PRIMARY KEY (response_id, rule_id)
+);
+
+saveReview:
+INSERT OR REPLACE INTO flag_review(response_id, rule_id, decision, note, reviewed_at) VALUES (?, ?, ?, ?, ?);
+
+selectReviews:
+SELECT * FROM flag_review;

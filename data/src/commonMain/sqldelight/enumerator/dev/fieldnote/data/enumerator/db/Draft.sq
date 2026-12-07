@@ -1,0 +1,23 @@
+-- Interviews in progress, saved after every answer.
+CREATE TABLE draft (
+    id TEXT NOT NULL PRIMARY KEY,
+    survey_id TEXT NOT NULL,
+    survey_version INTEGER NOT NULL,
+    edit_of TEXT,
+    label TEXT NOT NULL,
+    snapshot TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+selectAll:
+SELECT * FROM draft ORDER BY updated_at DESC;
+
+selectById:
+SELECT * FROM draft WHERE id = ?;
+
+save:
+INSERT OR REPLACE INTO draft(id, survey_id, survey_version, edit_of, label, snapshot, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+delete:
+DELETE FROM draft WHERE id = ?;

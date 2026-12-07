@@ -1,0 +1,23 @@
+-- Surveys downloaded from the hub. Older versions are kept so drafts started on them can finish.
+CREATE TABLE survey (
+    id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    json TEXT NOT NULL,
+    downloaded_at TEXT NOT NULL,
+    PRIMARY KEY (id, version)
+);
+
+selectLatest:
+SELECT * FROM survey s
+WHERE version = (SELECT MAX(version) FROM survey WHERE id = s.id)
+ORDER BY title COLLATE NOCASE;
+
+selectVersion:
+SELECT * FROM survey WHERE id = ? AND version = ?;
+
+save:
+INSERT OR REPLACE INTO survey(id, version, title, json, downloaded_at) VALUES (?, ?, ?, ?, ?);
+
+clear:
+DELETE FROM survey;

@@ -1,0 +1,17 @@
+-- Small key-value settings of the hub, such as the survey open for self-fill.
+CREATE TABLE setting (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+select:
+SELECT value FROM setting WHERE key = ?;
+
+selectAll:
+SELECT * FROM setting;
+
+save:
+INSERT OR REPLACE INTO setting(key, value) VALUES (?, ?);
+
+delete:
+DELETE FROM setting WHERE key = ?;

@@ -1,0 +1,42 @@
+-- Finished interviews. Append-only: rows are inserted once and only their sync time changes.
+CREATE TABLE response (
+    id TEXT NOT NULL PRIMARY KEY,
+    response_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    survey_id TEXT NOT NULL,
+    survey_version INTEGER NOT NULL,
+    respondent_label TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    flag_count INTEGER NOT NULL,
+    completed_at TEXT NOT NULL,
+    json TEXT NOT NULL,
+    synced_at TEXT
+);
+
+CREATE INDEX response_unsynced ON response(synced_at);
+
+insert:
+INSERT INTO response(id, response_id, revision, survey_id, survey_version, respondent_label, outcome, flag_count,
+    completed_at, json, synced_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL);
+
+selectLatestRevisions:
+SELECT * FROM response r
+WHERE revision = (SELECT MAX(revision) FROM response WHERE response_id = r.response_id)
+ORDER BY completed_at DESC;
+
+selectById:
+SELECT * FROM response WHERE id = ?;
+
+selectUnsynced:
+SELECT * FROM response WHERE synced_at IS NULL ORDER BY completed_at LIMIT :limit;
+
+countUnsynced:
+SELECT COUNT(*) FROM response WHERE synced_at IS NULL;
+
+markSynced:
+UPDATE response SET synced_at = :syncedAt WHERE id IN :ids AND synced_at IS NULL;
+
+respondentLabels:
+SELECT DISTINCT respondent_label FROM response
+WHERE survey_id = :surveyId AND response_id != :exceptResponseId AND respondent_label != '' AND outcome = 'completed';

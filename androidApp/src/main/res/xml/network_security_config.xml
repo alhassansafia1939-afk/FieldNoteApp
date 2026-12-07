@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Fieldnote syncs with the researcher's laptop over plain HTTP on the local network: there is no
+    internet, no domain name and no certificate authority in the field. Android cannot limit
+    cleartext to private IP ranges, so cleartext is permitted, and the app only ever connects to
+    the laptop address it was paired with. See docs/decisions.md.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -1,0 +1,44 @@
+-- Phones paired with this laptop.
+CREATE TABLE device (
+    id TEXT NOT NULL PRIMARY KEY,
+    token TEXT NOT NULL UNIQUE,
+    device_name TEXT NOT NULL,
+    enumerator_name TEXT NOT NULL,
+    paired_at TEXT NOT NULL,
+    last_sync_at TEXT,
+    revoked INTEGER NOT NULL DEFAULT 0
+);
+
+-- One-time tokens shown in the pairing QR code.
+CREATE TABLE pairing_token (
+    token TEXT NOT NULL PRIMARY KEY,
+    created_at TEXT NOT NULL
+);
+
+selectAll:
+SELECT * FROM device ORDER BY paired_at DESC;
+
+selectActiveByToken:
+SELECT * FROM device WHERE token = ? AND revoked = 0;
+
+insert:
+INSERT INTO device(id, token, device_name, enumerator_name, paired_at, last_sync_at, revoked)
+VALUES (?, ?, ?, ?, ?, NULL, 0);
+
+touchSync:
+UPDATE device SET last_sync_at = ? WHERE id = ?;
+
+revoke:
+UPDATE device SET revoked = 1 WHERE id = ?;
+
+insertPairingToken:
+INSERT INTO pairing_token(token, created_at) VALUES (?, ?);
+
+selectPairingToken:
+SELECT * FROM pairing_token WHERE token = ?;
+
+deletePairingToken:
+DELETE FROM pairing_token WHERE token = ?;
+
+clearPairingTokens:
+DELETE FROM pairing_token;

@@ -1,0 +1,24 @@
+-- The laptop hub this phone is paired with. At most one row.
+CREATE TABLE pairing (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    base_url TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    device_token TEXT NOT NULL,
+    enumerator_name TEXT NOT NULL,
+    hub_name TEXT NOT NULL,
+    paired_at TEXT NOT NULL,
+    last_sync_at TEXT
+);
+
+select:
+SELECT * FROM pairing WHERE id = 1;
+
+save:
+INSERT OR REPLACE INTO pairing(id, base_url, device_id, device_token, enumerator_name, hub_name, paired_at, last_sync_at)
+VALUES (1, ?, ?, ?, ?, ?, ?, NULL);
+
+updateLastSync:
+UPDATE pairing SET last_sync_at = ? WHERE id = 1;
+
+clear:
+DELETE FROM pairing;
